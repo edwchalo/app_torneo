@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Liga {
+  id        Int                     @id @default(autoincrement())
+  nombre    String
+  sistema   String
+  createdAt DateTime               @default(now())
+
+  equipos   Equipo[]
+  fixtures  FixturePartido[]
+  posiciones TablaPosiciones[]
+}
+
+model Equipo {
+  id               Int    @id @default(autoincrement())
+  nombre           String
+  abreviatura      String
+  ligaId           Int
+  logoUrl          String?
+  presidente       String?
+  delegado         String?
+  telefonoDelegado String?
+
+  createdAt        DateTime @default(now())
+
+  liga             Liga               @relation(fields: [ligaId], references: [id])
+  jugadores        Jugador[]
+  fixturesLocal    FixturePartido[] @relation("EquipoLocal")
+  fixturesVisitante FixturePartido[] @relation("EquipoVisitante")
+  posiciones       TablaPosiciones[]
+}
+
+model Jugador {
+  id              Int     @id @default(autoincrement())
+  nombreCompleto String
+  documento       String  @unique
+
+  // Para la demo/inscripción (puede refinarse cuando conectemos el backend)
+  fechaNacimiento String?
+  posicion        String?
+  eps             String?
+  pagoMetodo      String?
+
+  equipoId        Int
+  equipo          Equipo  @relation(fields: [equipoId], references: [id])
+  createdAt       DateTime @default(now())
+}
+
+model FixturePartido {
+  id               Int      @id @default(autoincrement())
+  ligaId           Int
+  equipoLocalId   Int
+  equipoVisitanteId Int
+  fecha            DateTime
+
+  golesLocal        Int?
+  golesVisitante    Int?
+  estado           String?
+  createdAt         DateTime @default(now())
+
+  liga             Liga   @relation(fields: [ligaId], references: [id])
+  local            Equipo @relation("EquipoLocal", fields: [equipoLocalId], references: [id])
+  visitante        Equipo @relation("EquipoVisitante", fields: [equipoVisitanteId], references: [id])
+}
+
+model TablaPosiciones {
+  id Int @id @default(autoincrement())
+
+  ligaId   Int
+  equipoId Int
+
+  partidosJugados Int @default(0)
+  ganados          Int @default(0)
+  empatados        Int @default(0)
+  perdidos         Int @default(0)
+  golesFavor       Int @default(0)
+  golesContra      Int @default(0)
+  puntos           Int @default(0)
+
+  actualizadoEn DateTime @default(now())
+
+  liga   Liga   @relation(fields: [ligaId], references: [id])
+  equipo Equipo @relation(fields: [equipoId], references: [id])
+
+  @@unique([ligaId, equipoId])
+}
+
